@@ -121,6 +121,8 @@ section{flex:1;min-width:0;min-height:0}
   #inbox.open .chat{display:flex}
   .ch .back{display:block}
 }
+body.adm-only nav{display:none}
+body.adm-only #adm{display:block!important}
 </style>
 </head>
 <body>
@@ -256,6 +258,13 @@ el('out').addEventListener('click',function(){sb.auth.signOut().then(showLogin)}
 
 function boot(){
   sb.rpc('bosla_my_orgs_info').then(function(r){
+    if(!r.error&&Array.isArray(r.data)&&!r.data.length){
+      return sb.rpc('bosla_is_staff').then(function(q){
+        if(q.error||q.data!==true){sb.auth.signOut();showLogin();el('le').textContent='الحساب ده مش مربوط بأي عميل.';return}
+        document.body.classList.add('adm-only');el('org').style.display='none';showApp();
+        el('tadm').hidden=false;el('tadm').click();
+      });
+    }
     if(r.error||!Array.isArray(r.data)||!r.data.length){
       if(r.error&&/JWT|auth/i.test(r.error.message||''))return showLogin();
       sb.auth.signOut();showLogin();el('le').textContent='الحساب ده مش مربوط بأي عميل.';return;
