@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bosla | أدمن</title><meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b2a5b">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--navy:#0b2a5b;--sky:#2ea8f0;--soft:#e6f4fe;--bg:#f3f7fc;--ink:#0f1f3a;--mut:#5d6c85;--line:#dde6f1;--bad:#c2312d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,'Segoe UI',Tahoma,sans-serif}
+[hidden]{display:none!important}button,input{font:inherit}
+.btn{border:0;border-radius:12px;padding:0 16px;height:42px;font-weight:600;background:var(--navy);color:#fff;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn.g{background:var(--soft);color:var(--navy)}.btn.s{height:34px;font-size:13px;padding:0 12px}
+.inp{width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:#fff}
+.box{max-width:420px;margin:12vh auto;background:#fff;border-radius:24px;padding:28px 22px;box-shadow:0 20px 50px rgba(11,42,91,.12)}
+.box h1{font-size:20px;margin:0 0 14px}.box label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:8px}
+header{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header b{font-size:18px;flex:1}header button{background:none;border:0;color:#cfe3ff;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.f{display:flex;gap:6px;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;height:34px;padding:0 14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.ld{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+.ld.new{border-color:var(--sky);background:var(--soft)}
+.ld .b{font-weight:700}.ld .s{color:var(--mut);font-size:13px;margin:2px 0}
+.tag{font-size:11px;border-radius:99px;padding:1px 8px;background:var(--soft);color:var(--navy)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.note{color:var(--mut)}
+</style></head><body>
+<div id="login" hidden><form class="box" id="lf">
+<h1>Bosla — دخول الأدمن</h1>
+<label for="em">الإيميل</label><input class="inp" id="em" type="email" dir="ltr" autocomplete="username" required>
+<label for="pw">الباسورد</label><input class="inp" id="pw" type="password" dir="ltr" autocomplete="current-password" required>
+<button class="btn" style="width:100%;margin-top:18px;justify-content:center" type="submit">دخول</button>
+<div class="err" id="le" role="alert"></div></form></div>
+<div id="app" hidden>
+<header><b>Bosla · الطلبات</b><button id="out" type="button">خروج</button></header>
+<div class="wrap"><div class="f" id="ff">
+<button class="chip" data-f="new" aria-pressed="true" type="button">جديدة <span id="nn"></span></button>
+<button class="chip" data-f="all" aria-pressed="false" type="button">الكل</button></div>
+<div id="ll"></div></div></div>
+<script>
+(function(){'use strict';
+var sb=window.supabase.createClient('https://ybkkdjpgkkdnijafsuai.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlia2tkanBna2tkbmlqYWZzdWFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0ODkyNDksImV4cCI6MjExMDA2NTI0OX0.PJ-leYQkSNyKaCs_hnFiYdgUVkpQYyLo8eFKvSL40gU',{auth:{storageKey:'bosla-admin'}});
+function el(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(d){var x=new Date(d);return isNaN(x)?'':x.toLocaleString('ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+var LD=[],F='new',T=null,ST={new:'جديد',contacted:'تم التواصل',won:'تم التعاقد',lost:'مرفوض'};
+function showLogin(m){el('app').hidden=true;el('login').hidden=false;clearInterval(T);if(m)el('le').textContent=m}
+function render(){
+ var n=LD.filter(function(x){return x.status==='new'}).length;el('nn').textContent=n?'('+n+')':'';
+ var rows=LD.filter(function(x){return F==='all'||x.status==='new'});
+ el('ll').innerHTML=rows.length?rows.map(function(x){
+  var ph=String(x.phone||'').replace(/\D/g,''),wa='https://wa.me/2'+ph.replace(/^0/,'');
+  function b(s,l){return x.status!==s?'<button class="btn g s" type="button" data-ls="'+esc(x.id)+'|'+s+'">'+l+'</button>':''}
+  return '<div class="ld '+esc(x.status)+'"><div class="b">'+esc(x.business)+' <span class="tag">'+esc(ST[x.status]||x.status)+'</span></div><div class="s">'+esc(x.contact)+' · <span dir="ltr">'+esc(x.phone)+'</span> · '+esc(fmt(x.created_at))+'</div>'+(x.note?'<div class="s">'+esc(x.note)+'</div>':'')+
+  '<div class="acts"><a class="btn s" href="tel:'+esc(ph)+'">اتصال</a><a class="btn s" target="_blank" rel="noopener" href="'+esc(wa)+'">واتساب</a>'+b('contacted','تم التواصل')+b('won','تم التعاقد')+b('lost','مرفوض')+'</div></div>';
+ }).join(''):'<p class="note">مفيش طلبات.</p>';
+}
+function load(){return sb.rpc('bosla_leads_list').then(function(r){if(!r.error&&Array.isArray(r.data)){LD=r.data;render()}})}
+function boot(){
+ sb.rpc('bosla_is_staff').then(function(r){
+  if(r.error||r.data!==true){sb.auth.signOut();showLogin('الحساب ده مش أدمن بوصلة.');return}
+  el('login').hidden=true;el('app').hidden=false;load();clearInterval(T);T=setInterval(function(){if(document.visibilityState==='visible')load()},30000);
+ });
+}
+el('lf').addEventListener('submit',function(e){e.preventDefault();el('le').textContent='';
+ sb.auth.signInWithPassword({email:el('em').value.trim(),password:el('pw').value}).then(function(r){if(r.error)el('le').textContent='الإيميل أو الباسورد غلط.';else boot()})});
+el('out').addEventListener('click',function(){sb.auth.signOut().then(function(){showLogin()})});
+el('ll').addEventListener('click',function(e){var b=e.target.closest('[data-ls]');if(!b)return;var a=b.getAttribute('data-ls').split('|');
+ sb.rpc('bosla_lead_set',{p_id:a[0],p_status:a[1]}).then(function(){load()})});
+el('ff').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;F=b.dataset.f;
+ document.querySelectorAll('[data-f]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});render()});
+sb.auth.getSession().then(function(s){if(s.data&&s.data.session)boot();else showLogin()});
+})();
+</script></body></html>
