@@ -240,6 +240,12 @@
   form input, form select{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.18); border-radius:10px; padding:12px 14px; color:#fff; font-family:var(--font); font-size:.95rem;}
   form select option{color:#12213E;}
   form input::placeholder{color:#8FA0BA;}
+  .modal-x{display:none; position:absolute; top:12px; inset-inline-end:12px; width:38px; height:38px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; font-size:1.3rem; line-height:1; cursor:pointer;}
+  .contact.is-modal{position:fixed; inset:0; z-index:300; overflow:auto; display:flex; align-items:center; justify-content:center; padding:18px; background:rgba(5,15,35,.82); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);}
+  .contact.is-modal .wrap{position:relative; width:100%; max-width:560px; margin:auto; background:var(--navy); border:1px solid rgba(255,255,255,.14); border-radius:22px; padding:34px 22px 26px; box-shadow:0 30px 80px rgba(0,0,0,.45);}
+  .contact.is-modal .modal-x{display:block}
+  .contact.is-modal .section-head h2{font-size:1.5rem}
+  .form-err{display:none; background:rgba(255,120,120,.12); border:1px solid rgba(255,120,120,.45); border-radius:10px; padding:12px 14px; font-size:.92rem; margin-top:14px;}
   .hp{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
   .full{grid-column:1/-1;}
   .submit-btn{background:var(--sky); color:var(--navy); border:none; border-radius:10px; padding:14px 26px; font-family:var(--font); font-size:1rem; font-weight:700; cursor:pointer;}
@@ -598,9 +604,10 @@
 <!-- ===================== CONTACT ===================== -->
 <section id="contact" class="contact">
   <div class="wrap">
+    <button class="modal-x" id="modalX" type="button" aria-label="إغلاق">×</button>
     <div class="section-head reveal">
       <h2>جاهز تخلي بوت يشتغل بدالك؟</h2>
-      <p>املا البيانات دي وهيفتحلك واتساب برسالة جاهزة — هنتواصل معاك في نفس اليوم.</p>
+      <p>سجّل بياناتك وهنكلمك في نفس اليوم على الرقم اللي تكتبه.</p>
     </div>
     <form id="leadForm" novalidate>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -623,9 +630,10 @@
         </select>
       </label>
       <div class="full">
-        <button class="submit-btn" type="submit">ابعت طلبك على واتساب</button>
-        <div class="form-note">بضغطك على الزر هيتفتح واتساب برسالة جاهزة فيها بياناتك — من غير ما تسجل أو تعمل حساب.</div>
-        <div class="form-ok" id="formOk">تمام! لو واتساب ماتفتحش تلقائيًا، ابعت رسالتك على نفس الرقم يدويًا.</div>
+        <button class="submit-btn" type="submit">سجّل بياناتك</button>
+        <div class="form-note">من غير حساب ولا التزام — هنكلمك على رقمك ونرد على أي سؤال.</div>
+        <div class="form-ok" id="formOk">تم تسجيل بياناتك ✅ هنكلمك في أسرع وقت على الرقم اللي كتبته.</div>
+        <div class="form-err" id="formErr">حصلت مشكلة وبياناتك ماتسجّلتش. جرّب تاني، أو كلّمنا مباشرة على <a id="errWa" href="#" target="_blank" rel="noopener" style="color:var(--sky)">واتساب</a>.</div>
       </div>
     </form>
   </div>
@@ -792,28 +800,38 @@ var SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwVsCdgXd1E3YfF
       service: form.service.value
     };
 
-    /* حفظ الطلب في قاعدة بيانات Bosla (بيظهر في بوابة Bosla تاب الطلبات) */
+    var btn = form.querySelector(".submit-btn"), ok = document.getElementById("formOk"), er = document.getElementById("formErr");
+    ok.style.display = "none"; er.style.display = "none"; btn.disabled = true;
+
+    /* تسجيل الطلب في جوجل شيت (نسخة احتياطية، لو فشل مش بيأثر) */
+    fetch(SHEET_WEBHOOK_URL, {
+      method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(leadData)
+    }).catch(function(){});
+
+    /* حفظ الطلب في قاعدة بيانات Bosla (بيظهر في لوحة التحكم تاب الطلبات) */
     fetch("https://ybkkdjpgkkdnijafsuai.supabase.co/rest/v1/rpc/bosla_lead_submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": BOSLA_KEY, "Authorization": "Bearer " + BOSLA_KEY },
       body: JSON.stringify({ p_business: leadData.shop, p_contact: leadData.name, p_phone: leadData.whatsapp, p_note: "الخدمة: " + leadData.service })
-    }).catch(function(){ /* تجاهل، واتساب والشيت بيكملوا */ });
-
-    /* تسجيل الطلب في جوجل شيت (fire-and-forget، لا يوقف فتح واتساب لو فشل) */
-    fetch(SHEET_WEBHOOK_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify(leadData)
-    }).catch(function(){ /* تجاهل أي خطأ شبكة، واتساب هيفتح برضه */ });
-
-    var msg = "اسمي: " + leadData.name +
-              "\nالنشاط: " + leadData.shop +
-              "\nرقمي: " + leadData.whatsapp +
-              "\nالخدمة المطلوبة: " + leadData.service;
-    window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg), "_blank");
-    document.getElementById("formOk").style.display = "block";
+    }).then(function(r){
+      btn.disabled = false;
+      if (!r.ok) throw new Error("save");
+      form.reset(); ok.style.display = "block";
+    }).catch(function(){
+      btn.disabled = false;
+      document.getElementById("errWa").href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent("اسمي: " + leadData.name + "\nالنشاط: " + leadData.shop + "\nرقمي: " + leadData.whatsapp + "\nالخدمة المطلوبة: " + leadData.service);
+      er.style.display = "block";
+    });
   });
+  /* أزرار "اطلب استشارة" بتفتح نافذة التسجيل */
+  var sec = document.getElementById("contact");
+  function openM(e){ if (e) e.preventDefault(); sec.classList.add("is-modal"); document.body.style.overflow = "hidden"; document.getElementById("formOk").style.display = "none"; document.getElementById("formErr").style.display = "none"; var f = form.querySelector("input[name=name]"); if (f) setTimeout(function(){ f.focus(); }, 50); }
+  function closeM(){ sec.classList.remove("is-modal"); document.body.style.overflow = ""; }
+  document.querySelectorAll('a[href="#contact"]').forEach(function(a){ a.addEventListener("click", openM); });
+  document.getElementById("modalX").addEventListener("click", closeM);
+  sec.addEventListener("click", function(e){ if (e.target === sec && sec.classList.contains("is-modal")) closeM(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeM(); });
   document.getElementById("waFloat").href =
     "https://wa.me/" + WHATSAPP_NUMBER + "?text=" +
     encodeURIComponent("أهلًا، عايز أسأل عن خدمة الشات بوت");
