@@ -53,6 +53,7 @@ header .out{background:transparent;border:0;color:#cfe3ff;font-size:13px;padding
 nav{display:flex;background:#fff;border-bottom:1px solid var(--line)}
 nav button{flex:1;border:0;background:none;height:48px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;position:relative}
 nav button[aria-selected=true]{color:var(--navy);border-color:var(--sky)}
+nav button{font-size:13px;line-height:1.2;padding:0 4px}
 .dot{background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;margin-inline-start:6px}
 main{flex:1;min-height:0;display:flex}
 section{flex:1;min-width:0;min-height:0}
@@ -157,6 +158,7 @@ section{flex:1;min-width:0;min-height:0}
     <button role="tab" data-tab="kb" aria-selected="false">قاعدة المعرفة</button>
     <button role="tab" data-tab="ch" aria-selected="false">القنوات</button>
     <button role="tab" data-tab="ld" aria-selected="false" id="tld" hidden>الطلبات<span class="dot" id="ldb" hidden></span></button>
+    <button role="tab" data-tab="adm" aria-selected="false" id="tadm" hidden>لوحة التحكم</button>
   </nav>
   <main>
     <section id="inbox">
@@ -212,6 +214,8 @@ section{flex:1;min-width:0;min-height:0}
           <div id="ll"></div></div>
       </div>
     </section>
+
+    <section id="adm" hidden style="display:none"><iframe id="admf" title="لوحة التحكم" style="border:0;width:100%;height:100%"></iframe></section>
 
     <section id="ch" hidden>
       <div class="page">
@@ -270,7 +274,8 @@ el('org').addEventListener('change',function(){
 document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){
   S.tab=b.dataset.tab;
   document.querySelectorAll('nav button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
-  ['inbox','kb','ch','ld'].forEach(function(id){el(id).hidden=id!==S.tab});
+  ['inbox','kb','ch','ld','adm'].forEach(function(id){el(id).hidden=id!==S.tab;if(id==='adm')el(id).style.display=S.tab==='adm'?'block':'none'});
+  if(S.tab==='adm'&&!el('admf').src)el('admf').src='/admin/?embed=1';
   if(S.tab==='ld')loadLeads();
   if(S.tab==='inbox')el('inbox').style.display='flex';
 });});
@@ -424,7 +429,7 @@ function loadChannels(){
 var LD=[],lf='new',LST={new:'جديد',contacted:'تم التواصل',won:'تم التعاقد',lost:'مرفوض'};
 function checkStaff(){
   sb.rpc('bosla_is_staff').then(function(r){
-    var on=!r.error&&r.data===true;el('tld').hidden=!on;
+    var on=!r.error&&r.data===true;el('tld').hidden=!on;el('tadm').hidden=!on;
     if(on){loadLeads();if(!S.ldt)S.ldt=setInterval(function(){if(document.visibilityState==='visible')loadLeads()},30000)}
   });
 }
