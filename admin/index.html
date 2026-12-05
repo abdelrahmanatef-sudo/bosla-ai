@@ -25,6 +25,16 @@ header b{font-size:18px;flex:1}header button{background:none;border:0;color:#cfe
 .ld .b{font-weight:700}.ld .s{color:var(--mut);font-size:13px;margin:2px 0}
 .tag{font-size:11px;border-radius:99px;padding:1px 8px;background:var(--soft);color:var(--navy)}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.note{color:var(--mut)}
+nav{display:flex;background:#fff;border-bottom:1px solid var(--line);overflow:auto}
+nav button{flex:1;min-width:90px;border:0;background:none;height:46px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:var(--navy);border-color:var(--sky)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.st{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.st b{font-size:26px;display:block;color:var(--navy)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:16px}.card .inp{margin-bottom:8px}
+.mem{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0}.mem span{flex:1;min-width:140px;direction:ltr;text-align:right}
+.pwb{background:#fff7d6;border:1px solid #f1d675;border-radius:12px;padding:10px;margin:8px 0}.pwb code{font-size:16px;direction:ltr;display:inline-block;margin:0 6px}
+.off{opacity:.6}
 </style></head><body>
 <div id="login" hidden><form class="box" id="lf">
 <h1>Bosla — دخول الأدمن</h1>
@@ -33,11 +43,21 @@ header b{font-size:18px;flex:1}header button{background:none;border:0;color:#cfe
 <button class="btn" style="width:100%;margin-top:18px;justify-content:center" type="submit">دخول</button>
 <div class="err" id="le" role="alert"></div></form></div>
 <div id="app" hidden>
-<header><b>Bosla · الطلبات</b><button id="out" type="button">خروج</button></header>
-<div class="wrap"><div class="f" id="ff">
-<button class="chip" data-f="new" aria-pressed="true" type="button">جديدة <span id="nn"></span></button>
-<button class="chip" data-f="all" aria-pressed="false" type="button">الكل</button></div>
-<div id="ll"></div></div></div>
+<header><b>Bosla · لوحة التحكم</b><a class="btn g s" href="/portal/" target="_blank" rel="noopener">صندوق الرسائل</a><button id="out" type="button">خروج</button></header>
+<nav><button data-t="ov" aria-selected="true">نظرة عامة</button><button data-t="ld" aria-selected="false">الطلبات <span id="nn"></span></button><button data-t="cl" aria-selected="false">العملاء</button></nav>
+<div class="wrap">
+<section id="s-ov"><div class="stats" id="stats"></div></section>
+<section id="s-ld" hidden><div class="f" id="ff">
+<button class="chip" data-f="new" aria-pressed="true" type="button">جديدة</button>
+<button class="chip" data-f="all" aria-pressed="false" type="button">الكل</button></div><div id="ll"></div></section>
+<section id="s-cl" hidden>
+<form class="card" id="cf"><h3>إضافة عميل جديد</h3>
+<input class="inp" id="cn" placeholder="اسم النشاط / التاجر" maxlength="80" required>
+<input class="inp" id="ce" type="email" dir="ltr" placeholder="إيميل دخول العميل" required>
+<input class="inp" id="cp" dir="ltr" placeholder="باسورد (سيبه فاضي وهيتولّد لوحده)">
+<button class="btn" type="submit">إنشاء العميل</button><div class="err" id="ce2"></div><div id="cres"></div></form>
+<div id="cls"></div></section>
+</div></div>
 <script>
 (function(){'use strict';
 var sb=window.supabase.createClient('https://ybkkdjpgkkdnijafsuai.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlia2tkanBna2tkbmlqYWZzdWFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0ODkyNDksImV4cCI6MjExMDA2NTI0OX0.PJ-leYQkSNyKaCs_hnFiYdgUVkpQYyLo8eFKvSL40gU',{auth:{storageKey:'bosla-admin'}});
@@ -47,7 +67,7 @@ function fmt(d){var x=new Date(d);return isNaN(x)?'':x.toLocaleString('ar-EG',{d
 var LD=[],F='new',T=null,ST={new:'جديد',contacted:'تم التواصل',won:'تم التعاقد',lost:'مرفوض'};
 function showLogin(m){el('app').hidden=true;el('login').hidden=false;clearInterval(T);if(m)el('le').textContent=m}
 function render(){
- var n=LD.filter(function(x){return x.status==='new'}).length;el('nn').textContent=n?'('+n+')':'';
+ var n=LD.filter(function(x){return x.status==='new'}).length;el('nn').textContent=n?'('+n+')':'';window.__n=n;
  var rows=LD.filter(function(x){return F==='all'||x.status==='new'});
  el('ll').innerHTML=rows.length?rows.map(function(x){
   var ph=String(x.phone||'').replace(/\D/g,''),wa='https://wa.me/2'+ph.replace(/^0/,'');
@@ -60,7 +80,7 @@ function load(){return sb.rpc('bosla_leads_list').then(function(r){if(!r.error&&
 function boot(){
  sb.rpc('bosla_is_staff').then(function(r){
   if(r.error||r.data!==true){sb.auth.signOut();showLogin('الحساب ده مش أدمن بوصلة.');return}
-  el('login').hidden=true;el('app').hidden=false;load();clearInterval(T);T=setInterval(function(){if(document.visibilityState==='visible')load()},30000);
+  el('login').hidden=true;el('app').hidden=false;load();loadCl();clearInterval(T);T=setInterval(function(){if(document.visibilityState==='visible'){load();loadCl()}},30000);
  });
 }
 el('lf').addEventListener('submit',function(e){e.preventDefault();el('le').textContent='';
@@ -70,6 +90,50 @@ el('ll').addEventListener('click',function(e){var b=e.target.closest('[data-ls]'
  sb.rpc('bosla_lead_set',{p_id:a[0],p_status:a[1]}).then(function(){load()})});
 el('ff').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;F=b.dataset.f;
  document.querySelectorAll('[data-f]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});render()});
+
+var CL=[],OPEN={},MB={};
+function rpc(n,a){return sb.rpc(n,a||{})}
+var ERR={email_exists:'الإيميل ده مستخدم قبل كده.',email_invalid:'الإيميل غلط.',weak_password:'الباسورد لازم 8 حروف على الأقل.',name_required:'اكتب اسم النشاط.',forbidden:'مش مسموح.'};
+function em(r){var m=(r.error&&r.error.message)||'';for(var k in ERR)if(m.indexOf(k)>-1)return ERR[k];return 'حصلت مشكلة.'}
+function pwBox(e,p){return '<div class="pwb">'+esc(e)+' ← الباسورد: <code>'+esc(p)+'</code><button class="btn g s" type="button" data-cp="'+esc(p)+'">نسخ</button><div class="note">اتعرض مرة واحدة، انسخه وابعته للعميل.</div></div>'}
+function stats(){
+ var c=CL.length,act=CL.filter(function(x){return x.active}).length,un=CL.reduce(function(a,x){return a+(+x.unread||0)},0),th=CL.reduce(function(a,x){return a+(+x.open||0)},0);
+ el('stats').innerHTML=[['طلبات جديدة',window.__n||0],['العملاء الشغّالين',act+' / '+c],['محادثات مفتوحة',th],['رسايل غير مقروءة',un]].map(function(x){return '<div class="st"><b>'+x[1]+'</b>'+x[0]+'</div>'}).join('');
+}
+function clRender(){
+ stats();
+ el('cls').innerHTML=CL.map(function(o){
+  var open=!!OPEN[o.id],mem=MB[o.id]||[];
+  return '<div class="card'+(o.active?'':' off')+'"><div class="b" style="display:flex;gap:8px;align-items:center"><b style="flex:1">'+esc(o.name)+'</b><span class="tag">'+(o.active?'شغّال':'موقوف')+'</span></div>'+
+  '<div class="s note">'+o.members+' مستخدم · '+o.open+' محادثة مفتوحة · '+(+o.unread||0)+' غير مقروءة'+(o.last?' · آخر رسالة '+esc(fmt(o.last)):'')+'</div>'+
+  '<div class="acts"><button class="btn g s" type="button" data-om="'+esc(o.id)+'">'+(open?'إخفاء المستخدمين':'المستخدمين')+'</button><button class="btn g s" type="button" data-oa="'+esc(o.id)+'|'+(o.active?'0':'1')+'">'+(o.active?'إيقاف العميل':'تفعيل العميل')+'</button></div>'+
+  (open?'<div id="m-'+esc(o.id)+'">'+mem.map(function(m){return '<div class="mem"><span>'+esc(m.email)+'</span><span class="tag" style="flex:0">'+(m.role==='owner'?'مالك':'موظف')+'</span><button class="btn g s" type="button" data-rp="'+esc(m.user_id)+'|'+esc(o.id)+'">باسورد جديد</button><button class="btn g s" type="button" data-rm="'+esc(m.user_id)+'|'+esc(o.id)+'">حذف</button></div>'}).join('')+
+   '<form class="mem" data-am="'+esc(o.id)+'" style="gap:6px"><input class="inp" style="flex:1;min-width:160px;margin:0" type="email" dir="ltr" placeholder="إيميل موظف جديد" required><button class="btn s" type="submit">إضافة موظف</button></form><div id="r-'+esc(o.id)+'"></div></div>':'')+'</div>';
+ }).join('')||'<p class="note">مفيش عملاء.</p>';
+}
+function loadCl(){return rpc('bosla_admin_clients').then(function(r){if(!r.error&&Array.isArray(r.data)){CL=r.data;clRender()}})}
+function loadMb(id){return rpc('bosla_admin_members',{p_org:id}).then(function(r){if(!r.error){MB[id]=r.data;clRender()}})}
+el('cf').addEventListener('submit',function(e){e.preventDefault();el('ce2').textContent='';
+ rpc('bosla_admin_create_client',{p_name:el('cn').value,p_email:el('ce').value,p_password:el('cp').value||null}).then(function(r){
+  if(r.error){el('ce2').textContent=em(r);return}
+  el('cres').innerHTML=pwBox(r.data.email,r.data.password);el('cf').reset();loadCl();});});
+el('cls').addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.om){var id=b.dataset.om;OPEN[id]=!OPEN[id];if(OPEN[id])loadMb(id);else clRender()}
+ else if(b.dataset.oa){var a=b.dataset.oa.split('|');if(a[1]==='0'&&!confirm('توقف العميل ده؟ هيتقفل عليه الدخول والردود.'))return;rpc('bosla_admin_set_org_active',{p_org:a[0],p_active:a[1]==='1'}).then(loadCl)}
+ else if(b.dataset.rp){var p=b.dataset.rp.split('|');if(!confirm('تعمل باسورد جديد؟ القديم هيتلغي.'))return;
+  rpc('bosla_admin_reset_password',{p_user:p[0]}).then(function(r){var u=(MB[p[1]]||[]).filter(function(m){return m.user_id===p[0]})[0];var box=el('r-'+p[1]);if(box)box.innerHTML=r.error?'<div class="err">'+esc(em(r))+'</div>':pwBox(u?u.email:'',r.data)})}
+ else if(b.dataset.rm){var q=b.dataset.rm.split('|');if(!confirm('تحذف المستخدم ده من العميل؟'))return;rpc('bosla_admin_remove_member',{p_org:q[1],p_user:q[0]}).then(function(){loadMb(q[1]);loadCl()})}
+ else if(b.dataset.cp){(navigator.clipboard?navigator.clipboard.writeText(b.dataset.cp):Promise.reject()).then(function(){b.textContent='اتنسخ'},function(){b.textContent='انسخه يدوي'})}
+});
+el('cres').addEventListener('click',function(e){var b=e.target.closest('[data-cp]');if(b)(navigator.clipboard?navigator.clipboard.writeText(b.dataset.cp):Promise.reject()).then(function(){b.textContent='اتنسخ'},function(){b.textContent='انسخه يدوي'})});
+el('cls').addEventListener('submit',function(e){var f=e.target.closest('[data-am]');if(!f)return;e.preventDefault();var id=f.dataset.am;
+ rpc('bosla_admin_add_member',{p_org:id,p_email:f.querySelector('input').value,p_password:null,p_role:'agent'}).then(function(r){
+  var box=el('r-'+id);if(r.error){box.innerHTML='<div class="err">'+esc(em(r))+'</div>';return}
+  box.innerHTML=r.data.password?pwBox(r.data.email,r.data.password):'<div class="note">الحساب موجود، اتضاف كموظف.</div>';loadMb(id);loadCl()})});
+document.querySelector('nav').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;
+ document.querySelectorAll('nav button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});
+ ['ov','ld','cl'].forEach(function(t){el('s-'+t).hidden=t!==b.dataset.t});if(b.dataset.t==='ov')stats()});
 sb.auth.getSession().then(function(s){if(s.data&&s.data.session)boot();else showLogin()});
 })();
 </script></body></html>
