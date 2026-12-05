@@ -228,6 +228,9 @@
   .faq-a p{margin:0; padding:0 20px 18px; color:var(--text-soft); font-size:.95rem;}
 
   /* ============ contact ============ */
+  .nav-login{font-size:14px;font-weight:600;color:var(--navy);text-decoration:none;padding:8px 6px;white-space:nowrap}
+  .nav-login:hover{color:var(--sky-deep)}
+  @media(max-width:720px){.nav-login{display:none}}
   .contact{background:var(--navy); color:#fff;}
   .contact .section-head h2{color:#fff;}
   .contact .section-head p{color:#B9C6DA;}
@@ -303,6 +306,7 @@
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
       </button>
       <a class="nav-cta" href="#contact">اطلب استشارة</a>
+      <a class="nav-login" href="/portal/">دخول العملاء</a>
     </div>
   </nav>
   <div class="mobile-menu" id="mobileMenu">
@@ -312,6 +316,7 @@
     <a href="#work">نماذج أعمال</a>
     <a href="#faq">الأسئلة الشائعة</a>
     <a href="#contact">تواصل معنا</a>
+    <a href="/portal/">دخول العملاء</a>
   </div>
 </header>
 
@@ -771,6 +776,7 @@ document.querySelectorAll(".faq-item").forEach(function(item){
 });
 
 /* ===================== نموذج التواصل ← تسجيل في جوجل شيت + واتساب ===================== */
+var BOSLA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlia2tkanBna2tkbmlqYWZzdWFpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0ODkyNDksImV4cCI6MjExMDA2NTI0OX0.PJ-leYQkSNyKaCs_hnFiYdgUVkpQYyLo8eFKvSL40gU";
 var SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwVsCdgXd1E3YfF8oI-jwMS4N-aVznXQgYthf19AbvO-FISvOg8ZR_HSK96pIAzZieJdg/exec";
 (function(){
   var form = document.getElementById("leadForm");
@@ -785,6 +791,13 @@ var SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwVsCdgXd1E3YfF
       whatsapp: form.whatsapp.value,
       service: form.service.value
     };
+
+    /* حفظ الطلب في قاعدة بيانات Bosla (بيظهر في بوابة Bosla تاب الطلبات) */
+    fetch("https://ybkkdjpgkkdnijafsuai.supabase.co/rest/v1/rpc/bosla_lead_submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": BOSLA_KEY, "Authorization": "Bearer " + BOSLA_KEY },
+      body: JSON.stringify({ p_business: leadData.shop, p_contact: leadData.name, p_phone: leadData.whatsapp, p_note: "الخدمة: " + leadData.service })
+    }).catch(function(){ /* تجاهل، واتساب والشيت بيكملوا */ });
 
     /* تسجيل الطلب في جوجل شيت (fire-and-forget، لا يوقف فتح واتساب لو فشل) */
     fetch(SHEET_WEBHOOK_URL, {
