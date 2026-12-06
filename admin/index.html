@@ -39,10 +39,10 @@ body.emb header{display:none}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 input,textarea,select{font-size:16px!important}
 </style></head><body>
-<div id="login" hidden><form class="box" id="lf">
+<div id="login" hidden><form class="box" id="lf" method="post" action="#" autocomplete="on">
 <h1>Bosla — دخول الأدمن</h1>
-<label for="em">الإيميل</label><input class="inp" id="em" type="email" dir="ltr" autocomplete="username" required>
-<label for="pw">الباسورد</label><input class="inp" id="pw" type="password" dir="ltr" autocomplete="current-password" required>
+<label for="em">الإيميل</label><input class="inp" id="em" name="username" type="email" dir="ltr" autocomplete="username" autocapitalize="none" required>
+<label for="pw">الباسورد</label><input class="inp" id="pw" name="password" type="password" dir="ltr" autocomplete="current-password" required>
 <button class="btn" style="width:100%;margin-top:18px;justify-content:center" type="submit">دخول</button>
 <div class="err" id="le" role="alert"></div></form></div>
 <div id="app" hidden>
@@ -99,7 +99,7 @@ function boot(){
  });
 }
 el('lf').addEventListener('submit',function(e){e.preventDefault();el('le').textContent='';
- sb.auth.signInWithPassword({email:el('em').value.trim(),password:el('pw').value}).then(function(r){if(r.error)el('le').textContent='الإيميل أو الباسورد غلط.';else boot()})});
+ sb.auth.signInWithPassword({email:el('em').value.trim(),password:el('pw').value}).then(function(r){if(r.error)el('le').textContent='الإيميل أو الباسورد غلط.';else{try{if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)navigator.credentials.store(new PasswordCredential({id:el('em').value.trim(),password:el('pw').value,name:el('em').value.trim()}))}catch(_){};boot()}})});
 el('out').addEventListener('click',function(){sb.auth.signOut().then(function(){showLogin()})});
 el('ll').addEventListener('click',function(e){
  var sv=e.target.closest('[data-sv]');

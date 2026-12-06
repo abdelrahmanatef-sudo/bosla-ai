@@ -150,14 +150,14 @@ header button{white-space:nowrap}
 <body>
 
 <div id="login" hidden>
-  <form class="lc" id="lf" autocomplete="on">
+  <form class="lc" id="lf" method="post" action="#" autocomplete="on">
     <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0b2a5b"/><circle cx="20" cy="20" r="14" fill="none" stroke="#2ea8f0" stroke-width="1.5"/><path d="M20 8l4.5 12L20 32l-4.5-12z" fill="#2ea8f0"/><path d="M20 8l4.5 12h-9z" fill="#fff"/></svg>Bosla AI</div>
     <h1>سجّل دخولك</h1>
     <p>صندوق رسائل واحد لكل قنوات عملائك.</p>
     <label for="em">البريد الإلكتروني</label>
-    <input class="inp" id="em" type="email" dir="ltr" autocomplete="username" required>
+    <input class="inp" id="em" name="username" type="email" dir="ltr" autocomplete="username" autocapitalize="none" required>
     <label for="pw">كلمة المرور</label>
-    <input class="inp" id="pw" type="password" dir="ltr" autocomplete="current-password" required>
+    <input class="inp" id="pw" name="password" type="password" dir="ltr" autocomplete="current-password" required>
     <button class="btn" id="lb" type="submit">دخول</button>
     <div class="err" id="le" role="alert"></div>
     <p class="note" style="text-align:center;margin:14px 0 0"><a href="/" style="color:var(--navy)">← رجوع لموقع Bosla</a></p>
@@ -273,6 +273,7 @@ el('lf').addEventListener('submit',function(e){
   sb.auth.signInWithPassword({email:el('em').value.trim(),password:el('pw').value}).then(function(r){
     b.disabled=false;
     if(r.error){el('le').textContent='البريد أو كلمة المرور غلط.';return}
+    try{if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)navigator.credentials.store(new PasswordCredential({id:el('em').value.trim(),password:el('pw').value,name:el('em').value.trim()}))}catch(_){}
     boot();
   });
 });
