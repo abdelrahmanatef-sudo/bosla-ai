@@ -149,6 +149,9 @@ header button{white-space:nowrap}
 #who{order:1;background:var(--sky-soft);color:var(--navy);font-size:12px;font-weight:600;padding:6px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 #who .co{background:var(--navy);color:#fff;border-radius:99px;padding:1px 10px}
 #who .em{direction:ltr;opacity:.85}
+#ovi{position:fixed;inset:0;z-index:50;background:rgba(11,42,91,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px}
+.ovc{width:100%;max-width:380px;background:#fff;border-radius:28px;padding:28px 22px;text-align:center;box-shadow:0 24px 60px rgba(11,42,91,.3)}
+.ovc h2{margin:18px 0 6px;font-size:20px}.ovc .btn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -253,6 +256,16 @@ header button{white-space:nowrap}
       </div>
     </section>
   </main>
+</div>
+<div id="ovi" hidden>
+  <div class="ovc">
+    <div class="logo" style="justify-content:center"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0b2a5b"/><circle cx="20" cy="20" r="14" fill="none" stroke="#2ea8f0" stroke-width="1.5"/><path d="M20 8l4.5 12L20 32l-4.5-12z" fill="#2ea8f0"/><path d="M20 8l4.5 12h-9z" fill="#fff"/></svg>Bosla AI</div>
+    <h2 id="ovt">ثبّت تطبيق Bosla</h2>
+    <p id="ovp" class="note">دوسة واحدة وهيتثبّت على موبايلك من غير متجر.</p>
+    <button class="btn" id="ovg" type="button" style="width:100%">ثبّت الآن</button>
+    <p class="note" id="ovs" style="min-height:40px"></p>
+    <button class="btn ghost" id="ovx" type="button" style="width:100%">كمّل في المتصفح</button>
+  </div>
 </div>
 <div id="toast" role="status"></div>
 
@@ -513,6 +526,19 @@ if(!standalone){
 }
 window.addEventListener('appinstalled',function(){el('inst').hidden=true;el('ir').hidden=true});
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/portal/sw.js',{scope:'/portal/'}).catch(function(){})});
+
+/* ---- install landing (?install=android|ios) ---- */
+(function(){
+  var m=/[?&]install=(android|ios)/.exec(location.search);if(!m||standalone)return;
+  var kind=m[1];el('ovi').hidden=false;
+  if(kind==='ios'){el('ovg').textContent='افتح قايمة المشاركة';el('ovp').textContent='على الآيفون التثبيت بيتم من Safari بخطوتين.';el('ovs').textContent=STEP_IOS}
+  el('ovg').addEventListener('click',function(){
+    if(kind==='ios'){instIos();el('ovs').textContent=STEP_IOS}
+    else{ if(dip){instAnd()}else{el('ovs').textContent=STEP_AND} }
+  });
+  el('ovx').addEventListener('click',function(){el('ovi').hidden=true});
+  window.addEventListener('appinstalled',function(){el('ovi').hidden=true});
+})();
 
 /* ---- init ---- */
 sb.auth.getSession().then(function(s){if(s.data&&s.data.session)boot();else showLogin()});
