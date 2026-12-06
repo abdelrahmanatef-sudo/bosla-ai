@@ -95,11 +95,11 @@ function load(){return sb.rpc('bosla_leads_list').then(function(r){if(!r.error&&
 function boot(){
  sb.rpc('bosla_is_staff').then(function(r){
   if(r.error||r.data!==true){sb.auth.signOut();showLogin('الحساب ده مش أدمن بوصلة.');return}
-  el('login').hidden=true;el('app').hidden=false;load();loadCl();clearInterval(T);T=setInterval(function(){if(document.visibilityState==='visible'){load();loadCl()}},30000);
+  el('login').hidden=true;el('app').hidden=false;try{if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)navigator.credentials.store(new PasswordCredential({id:el('em').value.trim(),password:el('pw').value,name:el('em').value.trim()}))}catch(_){};load();loadCl();clearInterval(T);T=setInterval(function(){if(document.visibilityState==='visible'){load();loadCl()}},30000);
  });
 }
 el('lf').addEventListener('submit',function(e){e.preventDefault();el('le').textContent='';
- sb.auth.signInWithPassword({email:el('em').value.trim(),password:el('pw').value}).then(function(r){if(r.error)el('le').textContent='الإيميل أو الباسورد غلط.';else{try{if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)navigator.credentials.store(new PasswordCredential({id:el('em').value.trim(),password:el('pw').value,name:el('em').value.trim()}))}catch(_){};boot()}})});
+ sb.auth.signInWithPassword({email:el('em').value.trim(),password:el('pw').value}).then(function(r){if(r.error)el('le').textContent='الإيميل أو الباسورد غلط.';else boot()})});
 el('out').addEventListener('click',function(){sb.auth.signOut().then(function(){showLogin()})});
 el('ll').addEventListener('click',function(e){
  var sv=e.target.closest('[data-sv]');

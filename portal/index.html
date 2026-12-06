@@ -267,13 +267,12 @@ function src(t){return t.channel==='fb'||t.channel==='ig'||t.channel==='wa'?t.ch
 
 /* ---- auth ---- */
 function showLogin(){el('app').hidden=true;el('login').hidden=false;stop()}
-function showApp(){el('login').hidden=true;el('app').hidden=false}
+function showApp(){el('login').hidden=true;el('app').hidden=false;try{if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)navigator.credentials.store(new PasswordCredential({id:el('em').value.trim(),password:el('pw').value,name:el('em').value.trim()}))}catch(_){}}
 el('lf').addEventListener('submit',function(e){
   e.preventDefault();var b=el('lb');b.disabled=true;el('le').textContent='';
   sb.auth.signInWithPassword({email:el('em').value.trim(),password:el('pw').value}).then(function(r){
     b.disabled=false;
     if(r.error){el('le').textContent='البريد أو كلمة المرور غلط.';return}
-    try{if(window.PasswordCredential&&navigator.credentials&&navigator.credentials.store)navigator.credentials.store(new PasswordCredential({id:el('em').value.trim(),password:el('pw').value,name:el('em').value.trim()}))}catch(_){}
     boot();
   });
 });
