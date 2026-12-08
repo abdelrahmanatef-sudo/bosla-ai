@@ -16,7 +16,7 @@
   }
   function reg() { return navigator.serviceWorker.register('/portal/sw.js', { scope: '/portal/' }).then(function () { return navigator.serviceWorker.ready; }); }
   function bind(sub) {
-    var j = sub.toJSON(), a = { p_endpoint: sub.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth };
+    var j = sub.toJSON(), a = { p_endpoint: sub.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_app: 'bosla' };
     if (!bearer()) a.p_token = ls('bareed-chat-token');
     return rpc('push_subscribe', a);
   }
